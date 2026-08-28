@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tip Calculator</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --accent-dark: #0ea5e9;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, #1e293b, var(--bg));
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem;
+  }
+  .card {
+    background: var(--card);
+    width: 100%;
+    max-width: 420px;
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    border: 1px solid var(--border);
+  }
+  h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.75rem;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+  .input-wrap {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+  .input-wrap span {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 0.9rem 1rem 0.9rem 2.1rem;
+    font-size: 1.15rem;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,0.2);
+  }
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+  .tip-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.65rem;
+    margin-bottom: 1.75rem;
+  }
+  .tip-btn {
+    padding: 0.85rem 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    background: #0f172a;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s, border-color 0.2s;
+  }
+  .tip-btn:hover { border-color: var(--accent); }
+  .tip-btn:active { transform: scale(0.96); }
+  .tip-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    border-color: transparent;
+    color: #062033;
+  }
+  .results {
+    background: #0f172a;
+    border-radius: 14px;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--border);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0;
+  }
+  .row .k { color: var(--muted); font-size: 0.95rem; }
+  .row .v { font-weight: 600; font-size: 1.05rem; }
+  .row.total {
+    border-top: 1px solid var(--border);
+    margin-top: 0.35rem;
+    padding-top: 0.9rem;
+  }
+  .row.total .k { color: var(--text); font-weight: 700; font-size: 1.05rem; }
+  .row.total .v {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Tip Calculator</h1>
+    <p class="subtitle">Enter your bill and pick a tip to see the total.</p>
+
+    <label for="bill">Bill Amount</label>
+    <div class="input-wrap">
+      <span>$</span>
+      <input type="number" id="bill" min="0" step="0.01" placeholder="0.00" inputmode="decimal" aria-describedby="total">
+    </div>
+
+    <label>Tip Percentage</label>
+    <div class="tip-buttons" role="group" aria-label="Tip percentage">
+      <button class="tip-btn" data-tip="10">10%</button>
+      <button class="tip-btn active" data-tip="15">15%</button>
+      <button class="tip-btn" data-tip="20">20%</button>
+    </div>
+
+    <div class="results">
+      <div class="row">
+        <span class="k">Tip (<span id="tipPct">15</span>%)</span>
+        <span class="v" id="tipAmt">$0.00</span>
+      </div>
+      <div class="row total">
+        <span class="k">Total</span>
+        <span class="v" id="total">$0.00</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const billInput = document.getElementById('bill');
+    const buttons = document.querySelectorAll('.tip-btn');
+    const tipPctEl = document.getElementById('tipPct');
+    const tipAmtEl = document.getElementById('tipAmt');
+    const totalEl = document.getElementById('total');
+
+    let tipRate = 15; // default selected
+
+    const money = n => '$' + n.toFixed(2);
+
+    function update() {
+      const bill = parseFloat(billInput.value) || 0;
+      const tip = bill * (tipRate / 100);
+      tipPctEl.textContent = tipRate;
+      tipAmtEl.textContent = money(tip);
+      totalEl.textContent = money(bill + tip);
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tipRate = Number(btn.dataset.tip);
+        update();
+      });
+    });
+
+    billInput.addEventListener('input', update);
+    update();
+  </script>
+</body>
+</html>
